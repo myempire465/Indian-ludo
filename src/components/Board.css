@@ -1,0 +1,85 @@
+.board-container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.02), transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+}
+
+.cell {
+  background: var(--cell);
+  border-radius: 10px;
+  position: relative;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  transition: background 0.18s, transform 0.12s;
+}
+
+.cell.safe {
+  background: linear-gradient(180deg, var(--safe), rgba(255,255,255,0.04));
+}
+
+.pawn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.12);
+  transform-origin: center;
+  transition: transform 0.18s, box-shadow 0.12s, opacity 0.18s;
+  cursor: pointer;
+}
+
+.pawn.highlight {
+  outline: 3px solid rgba(255,255,255,0.14);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 26px rgba(2,6,23,0.16);
+}
+
+.p1 {
+  background: var(--p1);
+}
+
+.p2 {
+  background: var(--p2);
+}
+
+.fly {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(.2,.9,.3,1), opacity 0.22s;
+}
+
+.celebrate {
+  animation: glow-bounce 900ms ease both;
+}
+
+@keyframes glow-bounce {
+  0% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0));}
+  30% { transform: translateY(-18px) scale(1.06); filter: drop-shadow(0 22px 36px rgba(0,0,0,0.12)); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.captured {
+  transition: transform 0.32s ease, opacity 0.32s ease;
+  transform: scale(0.3) translateY(-10px);
+  opacity: 0;
+}

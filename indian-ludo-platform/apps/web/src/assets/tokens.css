@@ -1,0 +1,96 @@
+/* ============================================================
+   Chowka Bara — Traditional Parchment Theme
+   Target: 35+ Indian board game players
+   ============================================================ */
+:root {
+  /* Parchment palette */
+  --bg:            #f5edd6;
+  --bg-warm:       #ede0c0;
+  --surface:       #fdf6e3;
+  --surface-dark:  #e8d5a3;
+  --border:        #c4a96b;
+  --border-dark:   #8b6914;
+
+  /* Text */
+  --text:          #2c1810;
+  --text-muted:    #7a5c3a;
+  --text-light:    #a8895a;
+
+  /* Board */
+  --cell:          #fdf6e3;
+  --cell-alt:      #f0e4c0;
+  --cell-safe:     #e8d4a0;
+  --cell-line:     #8b6914;
+  --cell-mane:     #c4a050;
+
+  /* Player colors — warm traditional tones */
+  --p-red:         #c0392b;
+  --p-blue:        #2471a3;
+  --p-green:       #1e8449;
+  --p-yellow:      #b7950b;
+
+  /* Roll area */
+  --wood:          #6b3a1f;
+  --wood-light:    #8b5a2b;
+
+  /* Fonts */
+  --font-display:  'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-body:     Georgia, 'Times New Roman', serif;
+
+  /* Spacing */
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* no page scroll — everything fits in viewport */
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { height: 100%; }
+
+button { font-family: var(--font-body); }
+
+/* Parchment texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes fadeIn  { from{opacity:0}  to{opacity:1} }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes throwHand {
+  0%   { transform: rotate(0deg) translateX(0); }
+  30%  { transform: rotate(-25deg) translateX(-4px); }
+  60%  { transform: rotate(20deg) translateX(8px) translateY(-6px); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+@keyframes tumble {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(90deg) scale(1.1) translateY(-4px); }
+  50%  { transform: rotate(200deg) scale(0.9) translateX(3px); }
+  75%  { transform: rotate(310deg) scale(1.05) translateY(-2px); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes seedLand {
+  0%   { transform: translateY(-20px) rotate(-30deg); opacity:0; }
+  70%  { transform: translateY(2px) rotate(5deg); opacity:1; }
+  100% { transform: translateY(0) rotate(0deg); opacity:1; }
+}
+@keyframes pawnPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}

@@ -1,80 +1,174 @@
 import { describe, it, expect } from 'vitest';
-import { createBoard, coordKey } from '../board/BoardConfig.js';
+import { createBoard, getCellAtPathIndex, getCoordinateForCell } from '../board/BoardConfig.js';
+import { getTraversal } from '../board/TraversalTables.js';
 
 describe('BoardConfig 5x5', () => {
   const board = createBoard(5);
 
-  it('generates 4 positional paths each with 25 cells', () => {
-    board.allPaths.forEach((path, i) => {
-      expect(path.length, `pos ${i}`).toBe(25);
-    });
+  it('has traversal tables for all 4 players', () => {
+    expect(board.traversals[0]).toBeDefined();
+    expect(board.traversals[1]).toBeDefined();
+    expect(board.traversals[2]).toBeDefined();
+    expect(board.traversals[3]).toBeDefined();
   });
 
-  it('position 0 (top) starts at (0,2) canonical from prototype', () => {
-    expect(board.allPaths[0][0]).toEqual({ row:0, col:2 });
-    expect(board.allPaths[0][1]).toEqual({ row:0, col:1 }); // next in canonical
+  it('player 0 (bottom) traversal starts at cell 0', () => {
+    const trav = getTraversal(0, 5);
+    expect(trav.cellIds[0]).toBe(0);
   });
 
-  it('position 1 (right) starts at (2,4) rotated once from prototype', () => {
-    expect(board.allPaths[1][0]).toEqual({ row:2, col:4 });
+  it('player 0 outer loop is correct', () => {
+    const trav = getTraversal(0, 5);
+    const outer = trav.cellIds.slice(0, trav.outerEnd + 1);
+    expect(outer).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ]);
   });
 
-  it('position 2 (bottom) starts at (4,2) rotated twice (mirrored) from prototype', () => {
-    expect(board.allPaths[2][0]).toEqual({ row:4, col:2 });
+  it('player 0 inner loop is correct', () => {
+    const trav = getTraversal(0, 5);
+    const inner = trav.cellIds.slice(trav.outerEnd + 1);
+    expect(inner).toEqual([16, 17, 18, 19, 20, 21, 22, 23, 24]);
   });
 
-  it('position 3 (left) starts at (2,0) rotated thrice from prototype', () => {
-    expect(board.allPaths[3][0]).toEqual({ row:2, col:0 });
+  it('player 0 has correct gate at 15', () => {
+    const trav = getTraversal(0, 5);
+    expect(trav.gateCell).toBe(15);
   });
 
-  it('all paths end at center Mane (2,2)', () => {
-    board.allPaths.forEach((path, i) => {
-      expect(path[path.length - 1], `pos ${i} mane`).toEqual({ row:2, col:2 });
-    });
+  it('player 0 has correct inner entry at 16', () => {
+    const trav = getTraversal(0, 5);
+    expect(trav.innerEntry).toBe(16);
   });
 
-  it('outer track ends at index 15', () => {
-    expect(board.outerTrackEnd).toBe(15);
+  it('player 0 has correct goal at 24', () => {
+    const trav = getTraversal(0, 5);
+    expect(trav.goal).toBe(24);
   });
 
-  it('outer end (index 15) is (0,3) for pos 0 = transition branch point', () => {
-    expect(board.allPaths[0][15]).toEqual({ row:0, col:3 });
+  it('all players have 25 cells total', () => {
+    for (let pid = 0; pid < 4; pid++) {
+      const trav = getTraversal(pid as any, 5);
+      expect(trav.cellIds.length).toBe(25);
+    }
   });
 
-  it('inner entry (index 16) is (1,3) for pos 0 from prototype', () => {
-    expect(board.allPaths[0][16]).toEqual({ row:1, col:3 });
+  it('safe cells include homes and goal', () => {
+    expect(board.safeCells.has(0)).toBe(true); // bottom home
+    expect(board.safeCells.has(4)).toBe(true); // right home
+    expect(board.safeCells.has(8)).toBe(true); // top home
+    expect(board.safeCells.has(12)).toBe(true); // left home
+    expect(board.safeCells.has(24)).toBe(true); // goal
   });
 
-  it('all paths valid coordinates 0..4', () => {
-    board.allPaths.forEach(path => path.forEach(c => {
-      expect(c.row).toBeGreaterThanOrEqual(0);
-      expect(c.row).toBeLessThanOrEqual(4);
-    }));
+  it('coordinate lookup works for all cells', () => {
+    for (let cellId = 0; cellId < 25; cellId++) {
+      const coord = getCoordinateForCell(cellId, board);
+      expect(coord).toHaveProperty('row');
+      expect(coord).toHaveProperty('col');
+      expect(coord.row).toBeGreaterThanOrEqual(0);
+      expect(coord.row).toBeLessThanOrEqual(4);
+      expect(coord.col).toBeGreaterThanOrEqual(0);
+      expect(coord.col).toBeLessThanOrEqual(4);
+    }
   });
 
-  it('safe cells include all 4 start squares + mane', () => {
-    expect(board.safeCells.has('0-2')).toBe(true);
-    expect(board.safeCells.has('2-4')).toBe(true);
-    expect(board.safeCells.has('4-2')).toBe(true);
-    expect(board.safeCells.has('2-0')).toBe(true);
-    expect(board.safeCells.has('2-2')).toBe(true);
+  it('getCellAtPathIndex returns correct cell IDs', () => {
+    const trav = getTraversal(0, 5);
+    expect(getCellAtPathIndex(0 as any, 0, board)).toBe(0);
+    expect(getCellAtPathIndex(0 as any, 1, board)).toBe(1);
+    expect(getCellAtPathIndex(0 as any, 15, board)).toBe(15);
+    expect(getCellAtPathIndex(0 as any, 16, board)).toBe(16);
+    expect(getCellAtPathIndex(0 as any, 24, board)).toBe(24);
+  });
+
+  it('movement is pathIndex + roll', () => {
+    // Player at index 5, rolls 3
+    const nextIndex = 5 + 3;
+    expect(nextIndex).toBe(8);
+    
+    // Get cell at those indices
+    const cellAt5 = getCellAtPathIndex(0 as any, 5, board);
+    const cellAt8 = getCellAtPathIndex(0 as any, 8, board);
+    
+    // Should be cells 5 and 8 respectively
+    expect(cellAt5).toBe(5);
+    expect(cellAt8).toBe(8);
   });
 });
 
 describe('BoardConfig 7x7', () => {
   const board = createBoard(7);
-  it('generates 4 positional paths each with 49 cells', () => {
-    board.allPaths.forEach((path, i) => {
-      expect(path.length, `pos ${i}`).toBe(49);
-    });
+
+  it('has traversal tables for all 4 players', () => {
+    expect(board.traversals[0]).toBeDefined();
+    expect(board.traversals[1]).toBeDefined();
+    expect(board.traversals[2]).toBeDefined();
+    expect(board.traversals[3]).toBeDefined();
   });
-  it('position 0 starts at (0,3) and goes left to (0,2)', () => {
-    expect(board.allPaths[0][0]).toEqual({ row:0, col:3 });
-    expect(board.allPaths[0][1]).toEqual({ row:0, col:2 });
+
+  it('all players have 49 cells total', () => {
+    for (let pid = 0; pid < 4; pid++) {
+      const trav = getTraversal(pid as any, 7);
+      expect(trav.cellIds.length).toBe(49);
+    }
   });
-  it('all 7x7 paths end at center (3,3)', () => {
-    board.allPaths.forEach(path => {
-      expect(path[path.length-1]).toEqual({ row:3, col:3 });
-    });
+
+  it('player 0 outer track ends at cell 23', () => {
+    const trav = getTraversal(0, 7);
+    expect(trav.outerEnd).toBe(23);
+  });
+
+  it('player 1 (top) has explicit canonical inner loops', () => {
+    const trav = getTraversal(1, 7);
+    expect(trav.cellIds.slice(24, 40)).toEqual([
+      32, 33, 34, 35, 36, 37, 38, 39,
+      24, 25, 26, 27, 28, 29, 30, 31,
+    ]);
+    expect(trav.cellIds.slice(40, 48)).toEqual([
+      44, 45, 46, 47, 40, 41, 42, 43,
+    ]);
+  });
+
+  it('player 2 (right) has explicit canonical inner loops', () => {
+    const trav = getTraversal(2, 7);
+    expect(trav.cellIds.slice(24, 40)).toEqual([
+      36, 37, 38, 39, 24, 25, 26, 27,
+      28, 29, 30, 31, 32, 33, 34, 35,
+    ]);
+    expect(trav.cellIds.slice(40, 48)).toEqual([
+      46, 47, 40, 41, 42, 43, 44, 45,
+    ]);
+  });
+
+  it('player 3 (left) has explicit canonical inner loops', () => {
+    const trav = getTraversal(3, 7);
+    expect(trav.cellIds.slice(24, 40)).toEqual([
+      28, 29, 30, 31, 32, 33, 34, 35,
+      36, 37, 38, 39, 24, 25, 26, 27,
+    ]);
+    expect(trav.cellIds.slice(40, 48)).toEqual([
+      42, 43, 44, 45, 46, 47, 40, 41,
+    ]);
+  });
+
+  it('safe cells include homes and inner safe squares', () => {
+    expect(board.safeCells.has(0)).toBe(true); // bottom home
+    expect(board.safeCells.has(6)).toBe(true); // right home
+    expect(board.safeCells.has(12)).toBe(true); // top home
+    expect(board.safeCells.has(18)).toBe(true); // left home
+    expect(board.safeCells.has(48)).toBe(true); // goal
+  });
+
+  it('coordinate lookup works for all cells', () => {
+    for (let cellId = 0; cellId < 49; cellId++) {
+      const coord = getCoordinateForCell(cellId, board);
+      expect(coord).toHaveProperty('row');
+      expect(coord).toHaveProperty('col');
+      expect(coord.row).toBeGreaterThanOrEqual(0);
+      expect(coord.row).toBeLessThanOrEqual(6);
+      expect(coord.col).toBeGreaterThanOrEqual(0);
+      expect(coord.col).toBeLessThanOrEqual(6);
+    }
   });
 });

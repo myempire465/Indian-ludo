@@ -14,13 +14,12 @@ export interface Pawn {
   pathIndex: number;
   finished: boolean;
   captureCount: number;
-  completedOuterLoop: boolean;
 }
 
 export interface Player {
   readonly id: PlayerId;
   readonly name: string;
-  /** Board position: 0=top, 1=right, 2=bottom, 3=left */
+  /** Board position: 0=bottom, 1=top, 2=left, 3=right */
   readonly position: number;
   readonly color: PlayerColor;
   pawns: Pawn[];
@@ -62,15 +61,14 @@ export interface GameState {
   currentPlayerId: PlayerId;
   phase: GamePhase;
   lastRoll: RollResult | null;
+  /** History of all rolls (for replay determinism) */
+  diceHistory: RollResult[];
+  /** Ordered event log (roll/move) for exact replay */
+  eventLog: Array<{ type: 'roll' | 'move'; payload: any }>;
   consecutiveBonusRolls: number;
   moveHistory: MoveResult[];
   winner: PlayerId | null;
   turnNumber: number;
-  // Board context (injected by GameEngine)
-  _playerPaths?: ReadonlyArray<ReadonlyArray<Coord>>;
-  _safeCells?: ReadonlySet<string>;
-  _pathLength?: number;
-  _outerTrackEnd?: number;
 }
 
 /** Returns which board positions are used for a given player count.
@@ -79,7 +77,7 @@ export interface GameState {
  *  4-player: all four sides
  */
 export function getPlayerPositions(count: 2 | 3 | 4): number[] {
-  if (count === 2) return [0, 2];
+  if (count === 2) return [0, 1];
   if (count === 3) return [0, 1, 3];
   return [0, 1, 2, 3];
 }

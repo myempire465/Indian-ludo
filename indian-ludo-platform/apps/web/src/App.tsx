@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { SetupFlow } from './screens/SetupFlow.js';
 import { GameScreen } from './screens/GameScreen.js';
 import { useGameStore } from './store/gameStore.js';

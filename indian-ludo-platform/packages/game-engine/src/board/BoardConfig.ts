@@ -18,7 +18,6 @@ import {
   type PlayerTraversal,
 } from './TraversalTables.js';
 import {
-  getCellCoord,
   getSafeCells,
   getAllCellCoords,
   getHomeCell,

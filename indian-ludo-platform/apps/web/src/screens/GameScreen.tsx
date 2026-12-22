@@ -5,7 +5,7 @@
 //   [roll area — 100px]
 //   [player bar — 52px]
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore.js';
 import { Board } from '../components/Board/Board.js';
 import { RollArea } from '../components/Roll/RollArea.js';
@@ -22,7 +22,6 @@ interface Props {
 
 export function GameScreen({ config, onHome }: Props) {
   const state      = useGameStore(s => s.state);
-  const lastMove   = useGameStore(s => s.lastMove);
   const roll       = useGameStore(s => s.roll);
   const applyAIMove= useGameStore(s => s.applyAIMove);
   const resetGame  = useGameStore(s => s.resetGame);
@@ -82,7 +81,7 @@ export function GameScreen({ config, onHome }: Props) {
   if (!state) return null;
 
   const isHumanTurn = !state.players[state.currentPlayerId].name.startsWith('CPU');
-  const canRoll     = isHumanTurn && state.phase === 'ROLLING' && state.phase !== 'GAME_OVER' as any;
+  const canRoll     = isHumanTurn && state.phase === 'ROLLING';
 
   return (
     <>

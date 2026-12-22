@@ -15,7 +15,7 @@
  */
 
 import type { GameState, MoveResult } from '../types.js';
-import { getTraversal, isAtGate } from '../board/TraversalTables.js';
+import { getTraversal } from '../board/TraversalTables.js';
 import { getSafeCells } from '../board/CoordinateMaps.js';
 
 function assert(condition: unknown, message: string): asserts condition {

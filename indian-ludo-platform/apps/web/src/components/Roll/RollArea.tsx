@@ -3,7 +3,7 @@
 // - Tap hand → throw animation → seeds/cowries tumble → result
 // - Supports cowries (white oval with slit) and tamarind seeds (half-dark/half-light)
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { DiceType, RollResult } from '@ludo/game-engine';
 
 interface Props {
@@ -216,7 +216,7 @@ export function RollArea({ diceType, onRoll, lastRoll, canRoll, rolling, onRolle
             <div style={{ display:'flex', gap:4, justifyContent:'center', flexWrap:'wrap' }}>
               {[0,1,2,3].map(i => (
                 <Seed key={i} faceUp={i < facesUp} delay={i * 0.07}
-                  rolling={phase === 'tumbling'} />
+                  rolling={false} />
               ))}
             </div>
           )}

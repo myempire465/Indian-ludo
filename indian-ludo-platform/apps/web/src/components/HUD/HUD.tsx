@@ -49,7 +49,7 @@ export function HUD({ onHome }: Props) {
 
   const currentPlayer = state.players[state.currentPlayerId];
   const isHumanTurn   = !currentPlayer.name.startsWith('CPU');
-  const canRoll       = isHumanTurn && state.phase === 'ROLLING' && state.phase !== 'GAME_OVER';
+  const canRoll       = isHumanTurn && state.phase === 'ROLLING';
 
   const handleRoll = () => { if (canRoll) roll(); };
   const handleMute = () => { toggleMute(); setMuted(m => !m); };

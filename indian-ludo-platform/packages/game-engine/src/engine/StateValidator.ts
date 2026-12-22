@@ -1,7 +1,7 @@
 import { MovementEngine } from '../pawn/MovementEngine.js';
 import type { BoardDefinition } from '../board/BoardConfig.js';
 import { getTraversal } from '../board/TraversalTables.js';
-import type { GameState, GamePhase, Player, Pawn, PlayerId, GameConfig } from '../types.js';
+import type { GameState, GamePhase, Player, Pawn } from '../types.js';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`State validation failed: ${message}`);

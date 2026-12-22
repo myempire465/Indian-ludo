@@ -2,7 +2,7 @@
 // Each shell is an SVG oval that "flips" via CSS scaleY when the roll fires.
 // Face-up = light/open (concave side showing), face-down = dark/closed.
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Props {
   facesUp: number | null;   // 0..4 or null (not rolled yet)

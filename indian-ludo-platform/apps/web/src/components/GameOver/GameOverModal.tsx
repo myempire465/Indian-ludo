@@ -1,4 +1,3 @@
-import React from 'react';
 import type { GameState } from '@ludo/game-engine';
 
 const COLOR_HEX: Record<string,string> = {

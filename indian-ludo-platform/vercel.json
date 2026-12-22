@@ -1,6 +1,6 @@
 {
-  "buildCommand": "pnpm --filter @ludo/game-engine build || true && pnpm --filter @ludo/web build",
+  "buildCommand": "pnpm build",
   "outputDirectory": "apps/web/dist",
-  "installCommand": "pnpm install",
+  "installCommand": "pnpm install --frozen-lockfile",
   "framework": "vite"
 }
